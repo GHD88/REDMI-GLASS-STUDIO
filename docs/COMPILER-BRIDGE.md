@@ -50,7 +50,7 @@ The public README and sample projects reveal much more of the FPRJ structure, bu
 
 The wiki index lists feature manuals, but the index alone is not a binary-format specification. We must inspect the relevant manual pages and preferably a real, known-good Gen2 project before implementing a direct compiler adapter.
 
-## Current REDMI GLASS STUDIO export
+## Experimental static FPRJ ZIP export\n\nThe editor now has an **FPRJ ZIP** action. It creates a ZIP containing:\n\n- `redmi-glass.fprj` with `FaceProject DeviceType=\"3651\"`, a 320 × 385 screen and one full-screen `Widget Shape=\"30\"` image layer;\n- `images/img_0000.png`, a flattened render of the current editor design;\n- `output/preview.png`, the project preview image.\n\nThis structure is modeled on the public `DOTs.fprj` example and its accompanying directory layout. It deliberately flattens all editor objects into one bitmap. This means the resulting project has no native time, seconds, battery, steps, pulse, tap actions, or editable watch widgets. Browser preview values are frozen into the image at export time. Glass is rasterized as a simple translucent approximation.\n\n**Status: experimental and uncompiled.** The XML structure and file paths are grounded in a real Redmi Watch 5 Active sample, but the generated ZIP has not yet been opened in EasyFace Gen2 Compiler v4.51. The exact import expectations, compiler validation and output are not confirmed. Treat this as a test project for desktop validation, not a watch-installable file.\n\n## Current REDMI GLASS STUDIO export
 
 The **Пакет** button exports `redmi-glass-asset-bundle.json`. This is our own intermediate interchange format. It includes:
 
