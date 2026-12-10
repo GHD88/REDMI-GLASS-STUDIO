@@ -34,6 +34,7 @@ This repository currently contains a **visual editor and intermediate asset-bund
 - [EasyFace](https://github.com/m0tral/EasyFace) explicitly lists **Redmi Watch 5 Active/Lite** as supported by its newer-generation workflow. Its README says the Gen2 compiler files from the release archive must replace the base editor files.
 - [EasyFace Gen2 Compiler v4.51](https://github.com/m0tral/EasyFace/releases/tag/v4.51) is the current release reference checked for this project.
 - [MiWatchEmulator](https://github.com/m0tral/MiWatchEmulator) documents Windows 10/11 support, but its listed ready-made profiles are Redmi Watch 4, Redmi Watch 5 and Xiaomi Watch S3. It does **not** list Redmi Watch 5 Active as a ready-made profile, so emulator compatibility for Active is not assumed.
+- The EasyFace developer's [MiWatchLuaWatchfaces repository](https://github.com/m0tral/MiWatchLuaWatchfaces) contains actual non-LUA `.fprj` sample projects for Redmi Watch 5 Active, including `DOTs.fprj` and `wf_dash.fprj`. Their XML structure confirms device type `3651` and a 320 × 385 screen. See [Compiler bridge research](docs/COMPILER-BRIDGE.md).
 
 The upstream compiler is a separate Windows application. This browser editor does not bundle, execute or redistribute it.
 
