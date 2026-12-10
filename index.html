@@ -138,25 +138,67 @@ $("#bundle").onclick=exportAssetBundle;
 
 async function exportFprjDraft(){
  const canvas=document.createElement("canvas");canvas.width=320;canvas.height=385;
- const ctx=canvas.getContext("2d");
+ const ctx=canvas.getContext("2d"),enc=new TextEncoder(),files=[];
  ctx.fillStyle=s.background.color;ctx.fillRect(0,0,320,385);
  const loadImage=src=>new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src});
  if(s.background.image){const bg=await loadImage(s.background.image);if(bg)ctx.drawImage(bg,0,0,320,385)}
+ const xmlWidgets=[];
+ let widgetNo=0;
+ const esc=v=>String(v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+ async function addDigits(name,valueSrc,o,x,y,digits){
+  const h=Math.max(12,Math.round(o.h)),fontSize=Math.max(9,Math.round(o.size||18));
+  const dw=Math.max(7,Math.round(fontSize*.66)),spacing=Math.max(0,Math.round(fontSize*.10));
+  const glyphs=[];
+  for(let n=0;n<10;n++){
+   const c=document.createElement("canvas");c.width=dw*2;c.height=h*2;
+   const g=c.getContext("2d");g.scale(2,2);g.fillStyle=o.color||"#fff";g.font=(o.weight||600)+" "+fontSize+"px system-ui, sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(String(n),dw/2,h/2+fontSize*.02);
+   const blob=await new Promise(resolve=>c.toBlob(resolve,"image/png"));if(!blob)throw new Error("Digit PNG generation failed");
+   const bytes=new Uint8Array(await blob.arrayBuffer()),filename="images/digit_"+String(widgetNo).padStart(2,"0")+"_"+n+".png";
+   files.push({name:filename,data:bytes});glyphs.push(filename.replace("images/",""));
+  }
+  const id=++widgetNo,bitmapList=glyphs.join("|"),width=dw*digits+spacing*(digits-1);
+  xmlWidgets.push('    <Widget Shape="32" Name="'+esc(name)+'" X="'+Math.round(x)+'" Y="'+Math.round(y)+'" Width="'+width+'" Height="'+h+'" Alpha="'+Math.round((o.opacity??100)*2.55)+'" Digits="'+digits+'" Alignment="1" Spacing="'+spacing+'" Blanking="0" Visible_Src="0" Value_Src="'+valueSrc+'" BitmapList="'+bitmapList+'" />');
+  return width;
+ }
+ const dynamicTypes=new Set(["time","seconds","date","battery","steps","pulse"]);
  for(const o of s.objects.filter(x=>x.visible!==false)){
-  const x=o.x,y=o.y,w=o.w,h=o.h;ctx.save();ctx.globalAlpha=o.opacity/100;
+  const {x,y,w,h}=o;ctx.save();ctx.globalAlpha=(o.opacity??100)/100;
   if(o.glass){ctx.fillStyle="rgba(255,255,255,"+(s.settings.glassOpacity/100*.24)+")";ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x,y,w,h,o.radius);ctx.fill();ctx.stroke()}
-  if(o.type==="activity"){ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=5;ctx.beginPath();ctx.arc(x+w/2,y+h/2,Math.min(w,h)/2-4,0,Math.PI*2);ctx.stroke();ctx.strokeStyle=o.color;ctx.beginPath();ctx.arc(x+w/2,y+h/2,Math.min(w,h)/2-4,-Math.PI/2,Math.PI*1.35);ctx.stroke()}
-  else if(o.type==="shape"){ctx.strokeStyle=o.color;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x,y,w,h,o.radius);ctx.stroke()}
+  if(dynamicTypes.has(o.type)){
+   if(o.type==="time"){
+    const d=new Date(),hour=String(d.getHours()).padStart(2,"0"),minute=String(d.getMinutes()).padStart(2,"0");
+    const digitW=Math.max(7,Math.round((o.size||54)*.66)),sp=Math.max(0,Math.round((o.size||54)*.1)),partW=digitW*2+sp;
+    const colonW=Math.max(6,Math.round((o.size||54)*.24)),total=partW*2+colonW+8,start=x+(w-total)/2;
+    ctx.fillStyle=o.color;ctx.font=(o.weight||700)+" "+(o.size||54)+"px system-ui";ctx.textBaseline="middle";ctx.textAlign="center";ctx.fillText(":",start+partW+colonW/2,y+h/2,w);
+    await addDigits("widget_hour_"+o.id,811,o,start,y,2);
+    await addDigits("widget_minute_"+o.id,1011,o,start+partW+colonW+8,y,2);
+   }else if(o.type==="seconds") await addDigits("widget_seconds_"+o.id,1811,o,x,y,2);
+   else if(o.type==="battery") await addDigits("widget_battery_"+o.id,841,o,x,y,3);
+   else if(o.type==="steps") await addDigits("widget_steps_"+o.id,821,o,x,y,5);
+   else if(o.type==="pulse") await addDigits("widget_heart_rate_"+o.id,822,o,x,y,3);
+   else if(o.type==="date"){
+    const d=new Date(),weekday=d.toLocaleDateString("ru-RU",{weekday:"short"}).toUpperCase();
+    ctx.fillStyle=o.color;ctx.font=(o.weight||600)+" "+Math.max(9,(o.size||12))+"px system-ui";ctx.textBaseline="middle";ctx.textAlign="left";ctx.fillText(weekday,x,y+h/2);
+    const digitW=Math.max(7,Math.round((o.size||12)*.66)),spacing=Math.max(0,Math.round((o.size||12)*.1)),partW=digitW*2+spacing;
+    const dx=x+w-partW*2-5;
+    await addDigits("widget_day_"+o.id,1812,o,dx,y,2);
+    ctx.fillText(".",dx+partW+2,y+h/2);
+    await addDigits("widget_month_"+o.id,1012,o,dx+partW+7,y,2);
+   }
+  }else if(o.type==="activity"){
+   ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=5;ctx.beginPath();ctx.arc(x+w/2,y+h/2,Math.min(w,h)/2-4,0,Math.PI*2);ctx.stroke();ctx.strokeStyle=o.color;ctx.beginPath();ctx.arc(x+w/2,y+h/2,Math.min(w,h)/2-4,-Math.PI/2,Math.PI*1.35);ctx.stroke();
+  }else if(o.type==="shape"){ctx.strokeStyle=o.color;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x,y,w,h,o.radius);ctx.stroke()}
   else if(o.type==="image"&&o.src){const im=await loadImage(o.src);if(im)ctx.drawImage(im,x,y,w,h)}
-  else{ctx.fillStyle=o.color;ctx.font=(o.weight||600)+" "+(o.size||18)+"px system-ui";ctx.textBaseline="middle";ctx.fillText(liveText(o),x,y+h/2,w)}
+  else{ctx.fillStyle=o.color;ctx.font=(o.weight||600)+" "+(o.size||18)+"px system-ui";ctx.textBaseline="middle";ctx.textAlign="left";ctx.fillText(liveText(o),x,y+h/2,w)}
   ctx.restore();
  }
  const png=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
  if(!png){alert("Не удалось создать PNG для FPRJ");return}
  const pngBytes=new Uint8Array(await png.arrayBuffer());
- const xml='<?xml version="1.0" encoding="utf-8"?>\n<FaceProject DeviceType="3651">\n  <Screen Title="REDMI GLASS" Bitmap="preview.png">\n    <Widget Shape="30" Name="image_back" X="0" Y="0" Width="320" Height="385" Alpha="255" Visible_Src="0" Bitmap="img_0000.png" />\n  </Screen>\n</FaceProject>\n';
- const enc=new TextEncoder();
- const files=[{name:"redmi-glass.fprj",data:enc.encode(xml)},{name:"images/img_0000.png",data:pngBytes},{name:"output/preview.png",data:pngBytes}];
+ files.unshift({name:"images/img_0000.png",data:pngBytes});
+ const xml='<?xml version="1.0" encoding="utf-16" ?>\n<FaceProject DeviceType="3651">\n  <Screen Title="REDMI GLASS" Bitmap="preview.png">\n    <Widget Shape="30" Name="image_back" X="0" Y="0" Width="320" Height="385" Alpha="255" Visible_Src="0" Bitmap="img_0000.png" />\n'+xmlWidgets.join("\n")+'\n  </Screen>\n</FaceProject>\n';
+ files.unshift({name:"redmi-glass.fprj",data:enc.encode(xml)});
+ files.push({name:"output/preview.png",data:pngBytes});
  const crcTable=new Uint32Array(256);
  for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);crcTable[n]=c>>>0}
  const crc32=b=>{let c=0xffffffff;for(let i=0;i<b.length;i++)c=crcTable[(c^b[i])&255]^(c>>>8);return (c^0xffffffff)>>>0};
@@ -172,11 +214,10 @@ async function exportFprjDraft(){
  const centralSize=centrals.reduce((n,a)=>n+a.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);
  ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);ev.setUint16(20,0,true);
  const zip=new Blob([...locals,...centrals,end],{type:"application/zip"});
- download(zip,"redmi-glass-static-fprj.zip");
- alert("Создан статичный FPRJ-проект. Это экспериментальная структура на основе публичного примера Redmi Watch 5 Active; проверка компилятором ещё не выполнена. Динамические данные сведены в изображение.");
+ download(zip,"redmi-glass-dynamic-fprj-test.zip");
+ alert("Создан экспериментальный FPRJ с динамическими Shape 32 для времени, секунд, даты, батареи, шагов и пульса. Формат основан на реальном примере Active, но требует проверки в EasyFace Gen2 Compiler. Если компилятор отклонит проект, пришли текст ошибки.");
 }
 $("#fprj").onclick=exportFprjDraft;
-
 template("glass");
 setInterval(()=>{s.objects.filter(o=>o.live&&o.visible!==false).forEach(o=>{const el=screen.querySelector('[data-id="'+o.id+'"]');if(el&&o.type!=="image"&&o.type!=="activity"&&o.type!=="shape")el.textContent=liveText(o)})},250);
 </script></body></html>
