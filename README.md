@@ -12,7 +12,8 @@ Browser-based visual watchface editor concept for **Redmi Watch 5 Active**.
 - Twelve distinct starter compositions: STALKER, METRO, DOOM, CYBERPUNK, VALHEIM, ROCKET LEAGUE, OVERWATCH, DOTA 2, COUNTER-STRIKE, LIQUID GLASS, MINIMAL and FROST.
 - Background image import and per-object image import.
 - Project JSON import/export and 2× PNG preview export, including imported background/object images.
-- Intermediate asset-bundle JSON export with device metadata, ordered objects, embedded image data and explicit compatibility warnings.\n- Experimental FPRJ ZIP export with native Shape 32 digit widgets for time, seconds, day/month, battery, steps and heart rate, plus a rasterized background and static objects. It is not yet compiler-validated.
+- Intermediate asset-bundle JSON export with device metadata, ordered objects, embedded image data and explicit compatibility warnings.
+- Experimental FPRJ ZIP export with native Shape 32 digit widgets for time, seconds, day/month, battery, steps and heart rate, plus a rasterized background and static objects. It is not yet compiler-validated.
 - Glass opacity and blur controls.
 
 ## Run
@@ -21,7 +22,7 @@ Open `index.html` in a modern browser, or enable GitHub Pages in the repository 
 
 ## Device compatibility and limitations
 
-This repository currently contains a **visual editor and intermediate asset-bundle exporter**, not a firmware flasher and not a verified EasyFace-compatible package exporter. The experimental FPRJ ZIP is based on a public sample project structure but has not yet been compiled or tested on the watch.
+This repository currently contains a **visual editor with an experimental FPRJ writer**, not a firmware flasher and not a verified EasyFace-compatible package exporter. The experimental FPRJ ZIP is based on a public sample project structure but has not yet been compiled or tested on the watch.
 
 - Time/date/seconds render from the browser's local clock. The watch itself will need native data bindings in a compiled watchface.
 - Battery, steps and pulse are editable visual placeholders. A browser page cannot read those watch sensors.
