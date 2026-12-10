@@ -196,7 +196,7 @@ async function exportFprjDraft(){
  if(!png){alert("Не удалось создать PNG для FPRJ");return}
  const pngBytes=new Uint8Array(await png.arrayBuffer());
  files.unshift({name:"images/img_0000.png",data:pngBytes});
- const xml='<?xml version="1.0" encoding="utf-16" ?>\n<FaceProject DeviceType="3651">\n  <Screen Title="REDMI GLASS" Bitmap="preview.png">\n    <Widget Shape="30" Name="image_back" X="0" Y="0" Width="320" Height="385" Alpha="255" Visible_Src="0" Bitmap="img_0000.png" />\n'+xmlWidgets.join("\n")+'\n  </Screen>\n</FaceProject>\n';
+ const xml='<?xml version="1.0" encoding="utf-8" ?>\n<FaceProject DeviceType="3651">\n  <Screen Title="REDMI GLASS" Bitmap="preview.png">\n    <Widget Shape="30" Name="image_back" X="0" Y="0" Width="320" Height="385" Alpha="255" Visible_Src="0" Bitmap="img_0000.png" />\n'+xmlWidgets.join("\n")+'\n  </Screen>\n</FaceProject>\n';
  files.unshift({name:"redmi-glass.fprj",data:enc.encode(xml)});
  files.push({name:"output/preview.png",data:pngBytes});
  const crcTable=new Uint32Array(256);
