@@ -28,6 +28,14 @@ This repository currently contains a **visual editor**, not a firmware flasher a
 - The 320 × 385 canvas is the current editor design canvas. Exact device asset dimensions, format restrictions, fonts and compiler output still need validation against the actual Redmi Watch 5 Active profile.
 - No firmware is modified and no connection to the watch is required.
 
+## Upstream compiler and emulator references
+
+- [EasyFace](https://github.com/m0tral/EasyFace) explicitly lists **Redmi Watch 5 Active/Lite** as supported by its newer-generation workflow. Its README says the Gen2 compiler files from the release archive must replace the base editor files.
+- [EasyFace Gen2 Compiler v4.51](https://github.com/m0tral/EasyFace/releases/tag/v4.51) is the current release reference checked for this project.
+- [MiWatchEmulator](https://github.com/m0tral/MiWatchEmulator) documents Windows 10/11 support, but its listed ready-made profiles are Redmi Watch 4, Redmi Watch 5 and Xiaomi Watch S3. It does **not** list Redmi Watch 5 Active as a ready-made profile, so emulator compatibility for Active is not assumed.
+
+The upstream compiler is a separate Windows application. This browser editor does not bundle, execute or redistribute it.
+
 ## Next engineering stages
 
 1. Inspect and validate the EasyFace Gen2 compiler inputs and supported object/asset types.
