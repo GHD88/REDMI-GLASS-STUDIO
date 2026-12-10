@@ -36,6 +36,25 @@ This confirms the 320 × 385 logical screen used by our editor and provides a re
 
 The companion repository README explicitly places these under **NON LUA** models. Do not confuse these FPRJ examples with the separate LUA/LVGL watchface samples for other Xiaomi devices.
 
+## Data-source identifiers observed in the Active sample
+
+The public `DOTs.fprj` project also exposes these values in actual `Value_Src` attributes. They are **sample-observed identifiers**, not a complete or universally validated API contract:
+
+| Sample widget | Observed source ID |
+|---|---:|
+| Hour | `811` |
+| Minute | `1011` |
+| Second | `1811` |
+| Day of month | `1812` |
+| Month | `1012` |
+| Weekday image index | `2012` |
+| Steps | `821` |
+| Heart rate | `822` |
+| Battery | `841` |
+| Temperature | `2031` |
+
+The sample demonstrates these IDs in Shape 31/32 widgets. It does not prove that every source is available in every firmware version, that every formatting mode works, or that a given widget's digit strip can be substituted with arbitrary images. The editor must not emit native dynamic widgets until digit-strip geometry, image constraints, and compiler acceptance are validated.
+
 ## What is not verified
 
 The public README and sample projects reveal much more of the FPRJ structure, but do **not** define a complete machine-readable project interchange contract for our editor. In particular, we have not verified:
