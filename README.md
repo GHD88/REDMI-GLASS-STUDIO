@@ -12,7 +12,7 @@ Browser-based visual watchface editor concept for **Redmi Watch 5 Active**.
 - Twelve distinct starter compositions: STALKER, METRO, DOOM, CYBERPUNK, VALHEIM, ROCKET LEAGUE, OVERWATCH, DOTA 2, COUNTER-STRIKE, LIQUID GLASS, MINIMAL and FROST.
 - Background image import and per-object image import.
 - Project JSON import/export and 2× PNG preview export, including imported background/object images.
-- Intermediate asset-bundle JSON export with device metadata, ordered objects, embedded image data and explicit compatibility warnings.\n- Experimental static FPRJ ZIP export: flattens the current design into one 320 × 385 PNG and wraps it in a minimal Redmi Watch 5 Active project structure.
+- Intermediate asset-bundle JSON export with device metadata, ordered objects, embedded image data and explicit compatibility warnings.\n- Experimental FPRJ ZIP export with native Shape 32 digit widgets for time, seconds, day/month, battery, steps and heart rate, plus a rasterized background and static objects. It is not yet compiler-validated.
 - Glass opacity and blur controls.
 
 ## Run
