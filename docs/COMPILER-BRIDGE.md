@@ -71,22 +71,22 @@ The wiki index lists feature manuals, but the index alone is not a binary-format
 
 ## Experimental FPRJ ZIP export with dynamic widgets
 
-The editor now emits native Shape 32 widgets for the following object types, using source IDs observed in the public Redmi Watch 5 Active DOTs sample:
+The editor emits native Shape 32 digit widgets for:
 
 | Editor object | FPRJ widgets | Value source |
 |---|---|---:|
-| Digital time | Hour and minute, with a rasterized colon | 811 / 1011 |
+| Digital time | Hour and minute, with rasterized colon | 811 / 1011 |
 | Seconds | Two digit widget | 1811 |
 | Date | Static weekday label plus dynamic day and month | 1812 / 1012 |
 | Battery | Three digit widget | 841 |
 | Steps | Five digit widget | 821 |
 | Pulse | Three digit widget | 822 |
 
-For each digit widget the exporter generates transparent PNG glyph assets for digits 0–9 and references them through `BitmapList`. The background and all non-dynamic objects are flattened into `images/img_0000.png`. The generated project uses `FaceProject DeviceType=\"3651\"` and the same basic Shape 30/32 structure seen in the public Active sample.
+For each digit widget the exporter generates transparent PNG glyph assets for digits 0–9 and references them through `BitmapList`. The background and all non-dynamic objects are flattened into `images/img_0000.png`. The project uses `FaceProject DeviceType="3651"` and the basic Shape 30/32 structure seen in the public Active sample.
 
-The exporter is still **experimental and uncompiled**. The source IDs, Shape 32 attributes and project layout are sample-observed, but this exact generated package has not been opened in EasyFace Gen2 Compiler v4.51 or tested on the physical watch. Font rasterization, widget spacing/alignment, month/day formatting and firmware behavior may need adjustment. Activity rings and arbitrary text remain rasterized. The editor's live browser preview does not guarantee a matching hardware render.
+**Status: experimental and uncompiled.** Source IDs, Shape 32 attributes and project layout are sample-observed, but this exact generated package has not been opened in EasyFace Gen2 Compiler v4.51 or tested on the physical watch. Font rasterization, widget spacing/alignment, month/day formatting and firmware behavior may need adjustment. Activity rings and arbitrary text remain rasterized. The editor's live browser preview does not guarantee a matching hardware render.
 
-## Previous static FPRJ ZIP notes\n\nThe editor now has an **FPRJ ZIP** action. It creates a ZIP containing:\n\n- `redmi-glass.fprj` with `FaceProject DeviceType=\"3651\"`, a 320 × 385 screen and one full-screen `Widget Shape=\"30\"` image layer;\n- `images/img_0000.png`, a flattened render of the current editor design;\n- `output/preview.png`, the project preview image.\n\nThis structure is modeled on the public `DOTs.fprj` example and its accompanying directory layout. It deliberately flattens all editor objects into one bitmap. This means the resulting project has no native time, seconds, battery, steps, pulse, tap actions, or editable watch widgets. Browser preview values are frozen into the image at export time. Glass is rasterized as a simple translucent approximation.\n\n**Status: experimental and uncompiled.** The XML structure and file paths are grounded in a real Redmi Watch 5 Active sample, but the generated ZIP has not yet been opened in EasyFace Gen2 Compiler v4.51. The exact import expectations, compiler validation and output are not confirmed. Treat this as a test project for desktop validation, not a watch-installable file.\n\n## Current REDMI GLASS STUDIO export
+## Current REDMI GLASS STUDIO export
 
 The **Пакет** button exports `redmi-glass-asset-bundle.json`. This is our own intermediate interchange format. It includes:
 
