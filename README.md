@@ -12,6 +12,7 @@ Browser-based visual watchface editor concept for **Redmi Watch 5 Active**.
 - Twelve distinct starter compositions: STALKER, METRO, DOOM, CYBERPUNK, VALHEIM, ROCKET LEAGUE, OVERWATCH, DOTA 2, COUNTER-STRIKE, LIQUID GLASS, MINIMAL and FROST.
 - Background image import and per-object image import.
 - Project JSON import/export and 2× PNG preview export, including imported background/object images.
+- Intermediate asset-bundle JSON export with device metadata, ordered objects, embedded image data and explicit compatibility warnings.
 - Glass opacity and blur controls.
 
 ## Run
@@ -20,7 +21,7 @@ Open `index.html` in a modern browser, or enable GitHub Pages in the repository 
 
 ## Device compatibility and limitations
 
-This repository currently contains a **visual editor**, not a firmware flasher and not an EasyFace-compatible package exporter.
+This repository currently contains a **visual editor and intermediate asset-bundle exporter**, not a firmware flasher and not an EasyFace-compatible package exporter.
 
 - Time/date/seconds render from the browser's local clock. The watch itself will need native data bindings in a compiled watchface.
 - Battery, steps and pulse are editable visual placeholders. A browser page cannot read those watch sensors.
@@ -38,10 +39,12 @@ The upstream compiler is a separate Windows application. This browser editor doe
 
 ## Next engineering stages
 
-1. Inspect and validate the EasyFace Gen2 compiler inputs and supported object/asset types.
+1. Obtain and inspect real EasyFace Gen2 project examples or compiler input documentation.
 2. Map editor objects to the compiler's real asset format, without guessing binary structures.
 3. Validate display dimensions and limits for Redmi Watch 5 Active.
 4. Test generated output in a compatible emulator profile where available.
 5. Investigate a safe real-device installation path only after the compiler output is verified.
+
+See [Compiler bridge research](docs/COMPILER-BRIDGE.md) for verified facts and current blockers.
 
 Until those steps are completed, exported PNG/JSON files must not be described as installable watchfaces.
