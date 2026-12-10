@@ -33,7 +33,7 @@ function render(){
  screen.innerHTML="";
  s.objects.filter(o=>o.visible!==false).forEach(o=>{
   const e=document.createElement("div");e.className="obj"+(o.glass?" glass":"")+(s.selected===o.id?" selected":"")+(o.live?" live":"");e.dataset.id=o.id;
-  Object.assign(e.style,{left:(o.x/320*100)+"%",top:(o.y/385*100)+"%",width:(o.w/320*100)+"%",height:(o.h/385*100)+"%",fontSize:o.size+"px",fontWeight:o.weight,color:o.color,opacity:o.opacity/100,borderRadius:o.radius+"px",backdropFilter:o.glass?"blur("+s.settings.glassBlur+"px)":"none"});
+  Object.assign(e.style,{left:(o.x/320*100)+"%",top:(o.y/385*100)+"%",width:(o.w/320*100)+"%",height:(o.h/385*100)+"%",fontSize:o.size+"px",fontWeight:o.weight,color:o.color,opacity:o.opacity/100,borderRadius:o.radius+"px",backdropFilter:o.glass?"blur("+s.settings.glassBlur+"px)":"none",background:o.glass?"linear-gradient(135deg,rgba(255,255,255,"+(s.settings.glassOpacity/100*.38)+"),rgba(255,255,255,.035))":""});
   if(o.type==="activity"){const ring=document.createElement("div");ring.className="ring";e.append(ring)}
   else if(o.type==="shape"){e.style.border="2px solid "+o.color;e.style.borderRadius=o.radius+"px"}
   else if(o.type==="image"&&o.src){const im=document.createElement("img");im.src=o.src;im.style.cssText="width:100%;height:100%;object-fit:contain";e.append(im)}
@@ -110,5 +110,5 @@ $("#png").onclick=async()=>{
  }
  canvas.toBlob(b=>{if(b)download(b,"redmi-watchface-preview.png")});
 };template("glass");
-setInterval(()=>{if(s.objects.some(o=>o.live))render()},250);
+setInterval(()=>{s.objects.filter(o=>o.live&&o.visible!==false).forEach(o=>{const el=screen.querySelector('[data-id="'+o.id+'"]');if(el&&o.type!=="image"&&o.type!=="activity"&&o.type!=="shape")el.textContent=liveText(o)})},250);
 </script></body></html>
