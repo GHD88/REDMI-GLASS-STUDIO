@@ -17,11 +17,30 @@ Sources:
 - https://github.com/m0tral/EasyFace/wiki/HomeEN
 - https://github.com/m0tral/MiWatchEmulator
 
+## Confirmed Redmi Watch 5 Active project sample
+
+A real public EasyFace sample project was found in the developer's companion repository:
+
+- [DOTs.fprj](https://github.com/m0tral/MiWatchLuaWatchfaces/blob/master/_NonLuaModels/RedmiWatch5_Active/DOTs/DOTs.fprj)
+- [Dash project](https://github.com/m0tral/MiWatchLuaWatchfaces/blob/master/_NonLuaModels/RedmiWatch5_Active/Dash/wf_dash.fprj)
+- [Sample project assets](https://github.com/m0tral/MiWatchLuaWatchfaces/tree/master/_NonLuaModels/RedmiWatch5_Active/DOTs/images)
+
+The inspected DOTs project is XML with an XML declaration specifying UTF-16 and a root element like `FaceProject DeviceType="3651"`. Its screen declares `Title="DOTS"` and `Bitmap="preview.png"`. The sample contains:
+
+- `Widget Shape="30"` for image elements, with `Bitmap` references;
+- `Widget Shape="31"` for indexed image/state widgets, with `Index_Src`, `DefaultIndex` and keyed `BitmapList` entries;
+- `Widget Shape="32"` for digit/image-strip widgets, with `Digits`, `Alignment`, `Spacing`, `Blanking`, `Value_Src` and `BitmapList`;
+- geometry fields `X`, `Y`, `Width`, `Height`, plus `Alpha` and `Visible_Src`.
+
+This confirms the 320 × 385 logical screen used by our editor and provides a real device identifier and native dynamic-data examples. It does **not** by itself prove every Shape code or data-source ID is valid for every watchface. The sample's digit assets are image strips, not ordinary system fonts. The project references an `images/` directory and a preview image under its output folder.
+
+The companion repository README explicitly places these under **NON LUA** models. Do not confuse these FPRJ examples with the separate LUA/LVGL watchface samples for other Xiaomi devices.
+
 ## What is not verified
 
-The public README and wiki index do **not** define a complete machine-readable project interchange contract for our editor. In particular, we have not verified:
+The public README and sample projects reveal much more of the FPRJ structure, but do **not** define a complete machine-readable project interchange contract for our editor. In particular, we have not verified:
 
-- the exact Gen2 compiler input directory layout;
+- the full required Gen2 compiler input directory layout and whether all optional folders/files are required;
 - required project/configuration filenames and schema;
 - image encoding, color depth, transparency and compression requirements;
 - exact Redmi Watch 5 Active canvas dimensions and safe-area limits;
@@ -55,5 +74,7 @@ This file is useful for preserving and transferring a design, and for writing a 
 | Battery / steps / pulse | Placeholder text | Map to native sensor/data functions; never treat mock values as live |
 
 ## Safe next step
+
+Build a first FPRJ writer against the confirmed Redmi Watch 5 Active sample, beginning with a conservative static-image project. Then add native digit widgets only after generating and validating the required digit image strips and mapping their data-source IDs. Keep unsupported arbitrary text, blur and shapes out of the native project until their behavior is verified.
 
 Obtain a known-good Redmi Watch 5 Active Gen2 sample project and inspect the actual compiler input files. Then implement a converter that writes only confirmed fields and assets. Validate the output in a compatible emulator if a matching profile exists. Do not patch firmware, bypass signing, or send unverified binaries to the watch.
