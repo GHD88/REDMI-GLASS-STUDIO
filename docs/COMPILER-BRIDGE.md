@@ -86,7 +86,7 @@ The editor emits native Shape 32 digit widgets for:
 | Steps | Five digit widget | 821 |
 | Pulse | Three digit widget | 822 |
 | ECG color states | Shape 31 indexed image list, thresholds 0 / 100 / 130 | 822 |
-| ECG scan highlight | Shape 31 animation image list, 20 transparent frames at 100 ms, infinite repeat | animation widget name `anim_RGBA_0_[0@100]` |
+| ECG scan highlight | Shape 31 animation image list, 20 transparent frames at 100 ms, infinite repeat | animation widget name `anim_[0@100]_RGBA` |
 
 For each digit widget the exporter generates transparent PNG glyph assets for digits 0–9 and references them through `BitmapList`. The background and all non-dynamic objects are flattened into `images/img_0000.png`. The project uses `FaceProject DeviceType="3651"` and the basic Shape 30/32 structure seen in the public Active sample.
 
