@@ -22,7 +22,7 @@ Open `index.html` in a modern browser, or enable GitHub Pages in the repository 
 
 ## Device compatibility and limitations
 
-This repository currently contains a **visual editor with an experimental FPRJ writer**, not a firmware flasher and not a verified EasyFace-compatible package exporter. The experimental FPRJ ZIP is based on a public sample project structure but has not yet been compiled or tested on the watch.
+This repository contains a visual editor and an experimental FPRJ writer. The generated RE7 FPRJ has been compiled successfully by the EasyFace Gen2 compiler into a v1 watchface binary for DeviceType 3651. The binary has not yet been physically tested on a Redmi Watch 5 Active.
 
 - Time/date/seconds render from the browser's local clock in the editor preview. The experimental FPRJ writer emits native hour/minute, seconds and day/month widgets; the weekday label is rasterized at export time. These native widgets still need compiler and device validation.
 - Battery, steps and pulse in the browser preview are visual placeholders. The experimental FPRJ writer emits native data widgets for these values, but they still require compiler validation.
@@ -39,16 +39,18 @@ This repository currently contains a **visual editor with an experimental FPRJ w
 - [MiWatchEmulator](https://github.com/m0tral/MiWatchEmulator) documents Windows 10/11 support, but its listed ready-made profiles are Redmi Watch 4, Redmi Watch 5 and Xiaomi Watch S3. It does **not** list Redmi Watch 5 Active as a ready-made profile, so emulator compatibility for Active is not assumed.
 - The EasyFace developer's [MiWatchLuaWatchfaces repository](https://github.com/m0tral/MiWatchLuaWatchfaces) contains actual non-LUA `.fprj` sample projects for Redmi Watch 5 Active, including `DOTs.fprj` and `wf_dash.fprj`. Their XML structure confirms device type `3651` and a 320 × 385 screen. See [Compiler bridge research](docs/COMPILER-BRIDGE.md).
 
-The upstream compiler is a separate Windows application. This browser editor does not bundle, execute or redistribute it.
+### Android installation
+
+The current release publishes `RE7.bin`, a compiled v1 watchface. For Redmi Watch 5 Active, use the community-documented **Notify for Xiaomi** route, not the Mi Fitness mod's "Local watchfaces uploader". That uploader expects a full MWZ v2 package exported by a compatible editor; simply wrapping a v1 binary in a ZIP does not create that package.
+
+See [Android installation instructions](watchface/INSTALL-ANDROID.md).
 
 ## Next engineering stages
 
-1. Compile the experimental RE7-inspired FPRJ ZIP in EasyFace Gen2 and inspect any errors.
-2. Test the ImageList animation and heart-rate color selection on Redmi Watch 5 Active; adjust frame naming, timing and thresholds based on the device result.
-3. Validate display dimensions and limits for Redmi Watch 5 Active.
-4. Test generated output in a compatible emulator profile where available.
-5. Investigate a safe real-device installation path only after the compiler output is verified.
+1. Install the compiled RE7.bin on the watch through Notify for Xiaomi.
+2. Verify whether the animated ECG and heart-rate color states work on-device.
+3. Adjust frame timing, source IDs, thresholds and layout based on the watch result.
 
 See [Compiler bridge research](docs/COMPILER-BRIDGE.md) for verified facts and current blockers.
 
-Until those steps are completed, exported PNG/JSON files must not be described as installable watchfaces.
+The compiler build is verified; real-device rendering, live pulse behavior and animation timing are not yet verified.
