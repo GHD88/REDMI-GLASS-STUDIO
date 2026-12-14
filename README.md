@@ -26,7 +26,8 @@ This repository currently contains a **visual editor with an experimental FPRJ w
 
 - Time/date/seconds render from the browser's local clock. The watch itself will need native data bindings in a compiled watchface.
 - Battery, steps and pulse in the browser preview are visual placeholders. The experimental FPRJ writer emits native data widgets for these values, but they still require compiler validation.
-- The RE7-inspired ECG line animates in the browser editor preview. Redmi Watch 5 Active watchface animation support is not established; community reports indicate ordinary watchfaces do not play animated backgrounds. The exported FPRJ currently rasterizes the ECG as a static line. Pulse-based automatic color switching is not implemented or verified.
+- The yellow/red thresholds are visual alert bands, not medical limits or a health diagnostic. They will need testing against actual watch data.
+- The RE7-inspired ECG line animates in the browser preview. Experimental FPRJ export now writes a 20-frame `ImageList` sweep animation (`anim_RGBA_0_[0@100]`) plus three indexed ECG color images driven by the observed heart-rate source `822` at thresholds 0 / 100 / 130 BPM. This follows the EasyFace ImageList animation convention and the Active sample's Shape 31 indexed-image pattern, but has **not yet been compiled or tested on the watch**.
 - PNG export is a visual preview. It approximates glass with translucent fills and outlines; it cannot reproduce browser backdrop blur/refraction exactly.
 - The 320 × 385 canvas is the current editor design canvas. Exact device asset dimensions, format restrictions, fonts and compiler output still need validation against the actual Redmi Watch 5 Active profile.
 - No firmware is modified and no connection to the watch is required.
@@ -43,6 +44,7 @@ The upstream compiler is a separate Windows application. This browser editor doe
 ## Next engineering stages
 
 1. Compile the experimental RE7-inspired FPRJ ZIP in EasyFace Gen2 and inspect any errors.
+2. Test the ImageList animation and heart-rate color selection on Redmi Watch 5 Active; adjust frame naming, timing and thresholds based on the device result.
 2. Map editor objects to the compiler's real asset format, without guessing binary structures.
 3. Validate display dimensions and limits for Redmi Watch 5 Active.
 4. Test generated output in a compatible emulator profile where available.
