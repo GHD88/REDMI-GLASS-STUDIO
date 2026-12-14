@@ -79,6 +79,7 @@ pd.polygon(
 pd.line(preview_path, fill=(112, 229, 151, 255), width=2, joint="curve")
 preview.convert("RGB").save(OUT / "preview.png", quality=95)
 preview.convert("RGB").save(ROOT / "preview.png", quality=95)
+preview.convert("RGB").save(IMG / "preview.png", quality=95)
 
 
 def digit_assets(prefix, color, size, height):
