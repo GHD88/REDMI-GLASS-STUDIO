@@ -7,9 +7,9 @@ Browser-based visual watchface editor concept for **Redmi Watch 5 Active**.
 - 320 × 385 logical canvas with drag positioning and pointer-based resizing.
 - Precise X/Y, width/height, font size/weight, color, opacity and corner-radius controls.
 - Live local system time, seconds and date objects. These are browser preview values, not yet device-bound watch data.
-- Text, battery/steps/heart-rate mockups, activity ring, shape, glass panel and image objects.
+- Text, battery/steps/heart-rate mockups, ECG line, activity ring, shape, glass panel and image objects.
 - Layer ordering, duplicate, delete, visibility and keyboard nudging (arrow keys; Shift + arrows moves 10 px).
-- Twelve distinct starter compositions: STALKER, METRO, DOOM, CYBERPUNK, VALHEIM, ROCKET LEAGUE, OVERWATCH, DOTA 2, COUNTER-STRIKE, LIQUID GLASS, MINIMAL and FROST.
+- Thirteen starter compositions, including a Resident Evil 7-inspired biological monitor layout.
 - Background image import and per-object image import.
 - Project JSON import/export and 2× PNG preview export, including imported background/object images.
 - Intermediate asset-bundle JSON export with device metadata, ordered objects, embedded image data and explicit compatibility warnings.
@@ -25,7 +25,8 @@ Open `index.html` in a modern browser, or enable GitHub Pages in the repository 
 This repository currently contains a **visual editor with an experimental FPRJ writer**, not a firmware flasher and not a verified EasyFace-compatible package exporter. The experimental FPRJ ZIP is based on a public sample project structure but has not yet been compiled or tested on the watch.
 
 - Time/date/seconds render from the browser's local clock. The watch itself will need native data bindings in a compiled watchface.
-- Battery, steps and pulse are editable visual placeholders. A browser page cannot read those watch sensors.
+- Battery, steps and pulse in the browser preview are visual placeholders. The experimental FPRJ writer emits native data widgets for these values, but they still require compiler validation.
+- The RE7-inspired ECG line animates in the browser editor preview. Redmi Watch 5 Active watchface animation support is not established; community reports indicate ordinary watchfaces do not play animated backgrounds. The exported FPRJ currently rasterizes the ECG as a static line. Pulse-based automatic color switching is not implemented or verified.
 - PNG export is a visual preview. It approximates glass with translucent fills and outlines; it cannot reproduce browser backdrop blur/refraction exactly.
 - The 320 × 385 canvas is the current editor design canvas. Exact device asset dimensions, format restrictions, fonts and compiler output still need validation against the actual Redmi Watch 5 Active profile.
 - No firmware is modified and no connection to the watch is required.
@@ -41,7 +42,7 @@ The upstream compiler is a separate Windows application. This browser editor doe
 
 ## Next engineering stages
 
-1. Obtain and inspect real EasyFace Gen2 project examples or compiler input documentation.
+1. Compile the experimental RE7-inspired FPRJ ZIP in EasyFace Gen2 and inspect any errors.
 2. Map editor objects to the compiler's real asset format, without guessing binary structures.
 3. Validate display dimensions and limits for Redmi Watch 5 Active.
 4. Test generated output in a compatible emulator profile where available.
