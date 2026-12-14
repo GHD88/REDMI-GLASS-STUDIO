@@ -1,0 +1,95 @@
+name: Build RE7 Bio-Monitor watchface
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "watchface/build_re7.py"
+      - ".github/workflows/build-re7-watchface.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install image generator dependency
+        run: python -m pip install --disable-pip-version-check Pillow
+
+      - name: Generate the Redmi Watch 5 Active FPRJ project
+        run: python watchface/build_re7.py
+
+      - name: Download the FPRJ compiler
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force compiler | Out-Null
+          $url = "https://raw.githubusercontent.com/ooflet/Mi-Create/d7aa9e682d43a2454363dbaaba809125901f7b06/src/compiler/compile.exe"
+          Invoke-WebRequest -Uri $url -OutFile "compiler/compile.exe"
+          if (!(Test-Path "compiler/compile.exe")) {
+            throw "Could not download the watchface compiler."
+          }
+
+      - name: Compile the installable FACE binary
+        shell: pwsh
+        run: |
+          $compiler = (Resolve-Path "compiler/compile.exe").Path
+          & $compiler -b "watchface\RE7.fprj" "watchface\output" "RE7.face" "1461256429"
+          if ($LASTEXITCODE -ne 0) {
+            throw "The FPRJ compiler returned exit code $LASTEXITCODE."
+          }
+
+          $face = "watchface\output\RE7.face"
+          if (!(Test-Path $face)) {
+            throw "The compiler did not create watchface\output\RE7.face."
+          }
+
+          $bytes = [System.IO.File]::ReadAllBytes($face)
+          if ($bytes.Length -lt 8) {
+            throw "The compiled file is unexpectedly small."
+          }
+
+          $magic = [Convert]::ToHexString($bytes[0..3])
+          if ($magic -ne "5AA53412") {
+            throw "Unexpected FACE header: $magic. Refusing to publish an unverified binary."
+          }
+
+          Copy-Item $face "watchface\output\RE7.bin" -Force
+          Write-Host "Compiled FACE verified. Size: $($bytes.Length) bytes. Header: $magic"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: resident-evil-7-bio-monitor
+          path: |
+            watchface/output/RE7.face
+            watchface/output/RE7.bin
+            watchface/output/preview.png
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish Android-installable files
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: re7-build-\${{ github.run_number }}
+          name: RE7 Bio-Monitor build \${{ github.run_number }}
+          body: |
+            Redmi Watch 5 Active experimental custom watchface.
+
+            Install RE7.face or RE7.bin using the Mi Fitness mod's
+            Device → Install watchface menu on Android.
+
+            This build is compiled for DeviceType 3651. Animated ECG and
+            heart-rate colour switching still require physical-watch validation.
+          files: |
+            watchface/output/RE7.face
+            watchface/output/RE7.bin
