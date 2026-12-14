@@ -1,27 +1,20 @@
 # Install RE7 on Redmi Watch 5 Active (Android)
 
-The EasyFace compiler produces a v1 watchface binary: `RE7.bin`.
-Do **not** select this file in Mi Fitness mod's "Local watchfaces uploader".
-That uploader expects a full MWZ v2 archive exported by a compatible editor.
+The intended install file is `RE7.mwz`.
 
-## Supported community installation route
+1. Download `RE7.mwz` from the latest GitHub Release.
+2. Open the modified Mi Fitness app.
+3. Open Local watchfaces uploader.
+4. Leave Verify signature disabled.
+5. For this minimal package, turn **Verify capability set OFF** because no device capability manifest is bundled.
+6. Tap Select the mwz/zip file and choose `RE7.mwz`.
+7. If the archive is accepted, follow the uploader's prompts to install it.
 
-A Redmi Watch 5 Active-specific guide documents installing custom `.bin` faces with **Notify for Xiaomi**:
+The archive is a minimal MWZ v2 ZIP containing:
+- `description.xml`
+- `resource.bin` (compiled EasyFace watchface, DeviceType 3651)
+- `preview/preview.png`
 
-1. Keep the watch paired to Mi Fitness. Do not unpair or factory-reset it.
-2. In Mi Fitness, open Profile → About this app, tap the app logo ten times and confirm log export. The ZIP is saved under Download/wearablelog.
-3. Install Notify for Xiaomi from Google Play.
-4. In Notify, import from the official app and select the wearablelog folder. Follow its pairing/import flow.
-5. Let Notify connect to the watch. Only one app can hold the watch connection; follow Notify's prompts to disable Mi Fitness permissions while Notify is connected. Do not uninstall Mi Fitness.
-6. In Notify, open Device → Watch faces → side menu → Custom watch face (.bin).
-7. Select `RE7.bin`, accept the compatibility warning, and start installation.
-8. When transfer completes, select the new face on the watch.
+The build pipeline checks the ZIP directory, CRC, full decompression and exact resource.bin contents before publishing.
 
-The first setup is more involved than a simple file upload. After Notify is configured, installing a BIN is steps 6–8.
-
-## Important
-
-- The compiler accepts the FPRJ and generates a v1 binary for DeviceType 3651.
-- The binary has not yet been physically tested on this watch.
-- If the watch reboots when selecting the face, it should return to its previous face; remove the problematic custom face.
-- Keep the stock firmware unchanged. This process does not flash firmware.
+Important: successful archive validation does not guarantee that the watch will render every element correctly. Animation and live heart-rate color switching still need physical-watch testing. If the uploader again reports decompression failure, send a screenshot of the selected filename and the full log; do not try the old RE7.bin in this uploader.
