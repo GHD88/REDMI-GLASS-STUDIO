@@ -43,20 +43,15 @@ jobs:
         shell: pwsh
         run: |
           $compiler = (Resolve-Path "compiler/compile.exe").Path
-          Set-Location "watchface"
-          Write-Host "Project root: $(Get-Location)"
-          Get-ChildItem -Force | Format-Table Name,Mode
-          Write-Host "Images folder:"
-          Get-ChildItem "images" -Force | Select-Object -First 10 Name,Length
-          if (!(Test-Path "preview.png") -or !(Test-Path "images\preview.png") -or !(Test-Path "output\preview.png")) {
-            throw "A required preview copy is missing."
+          if (!(Test-Path "watchface/images") -or !(Test-Path "watchface/RE7.fprj")) {
+            throw "The generated FPRJ project or images folder is missing."
           }
-          & $compiler -b (Resolve-Path "RE7.fprj").Path (Resolve-Path "output").Path "RE7.face" "1461256429"
+          & $compiler -b "watchface\RE7.fprj" "watchface\output" "RE7.face" "1461256429"
           if ($LASTEXITCODE -ne 0) {
             throw "The FPRJ compiler returned exit code $LASTEXITCODE."
           }
 
-          $face = "output\RE7.face"
+          $face = "watchface\output\RE7.face"
           if (!(Test-Path $face)) {
             throw "The compiler did not create watchface\output\RE7.face."
           }
@@ -71,7 +66,7 @@ jobs:
             throw "Unexpected FACE header: $magic. Refusing to publish an unverified binary."
           }
 
-          Copy-Item $face "output\RE7.bin" -Force
+          Copy-Item $face "watchface\output\RE7.bin" -Force
           Write-Host "Compiled FACE verified. Size: $($bytes.Length) bytes. Header: $magic"
 
       - name: Package Mi Fitness MWZ archive
