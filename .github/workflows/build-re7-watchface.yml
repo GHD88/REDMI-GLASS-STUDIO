@@ -70,38 +70,7 @@ jobs:
           Write-Host "Compiled FACE verified. Size: $($bytes.Length) bytes. Header: $magic"
 
       - name: Package Mi Fitness MWZ archive
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force "watchface\mwz\preview" | Out-Null
-          Copy-Item "watchface\output\RE7.face" "watchface\mwz\resource.bin" -Force
-          Copy-Item "watchface\output\preview.png" "watchface\mwz\preview\preview.png" -Force
-          @'
-          <?xml version="1.0" encoding="utf-8"?>
-          <watch>
-            <name>Resident Evil 7 Bio-Monitor</name>
-            <author>GHD88</author>
-          </watch>
-          '@ | Set-Content -Path "watchface\mwz\description.xml" -Encoding utf8
-          if (!(Test-Path "watchface\mwz\resource.bin") -or !(Test-Path "watchface\mwz\description.xml")) {
-            throw "MWZ required files are missing."
-          }
-          $bytes = [System.IO.File]::ReadAllBytes("watchface\mwz\resource.bin")
-          $magic = [Convert]::ToHexString($bytes[0..3])
-          if ($magic -ne "5AA53412") {
-            throw "MWZ resource.bin is not a valid compiled watchface."
-          }
-          Compress-Archive -Path "watchface\mwz\*" -DestinationPath "watchface\output\RE7.mwz" -Force
-          Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path "watchface\output\RE7.mwz"))
-          try {
-            $names = $zip.Entries | ForEach-Object { $_.FullName }
-            if (!($names -contains "resource.bin") -or !($names -contains "description.xml") -or !($names -contains "preview/preview.png")) {
-              throw "MWZ archive structure is incomplete: $($names -join ', ')"
-            }
-            Write-Host "MWZ archive validated: $($names -join ', ')"
-          } finally {
-            $zip.Dispose()
-          }
+        run: python watchface/package_mwz.py
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
