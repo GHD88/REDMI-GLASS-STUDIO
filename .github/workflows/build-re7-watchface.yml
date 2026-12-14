@@ -43,12 +43,16 @@ jobs:
         shell: pwsh
         run: |
           $compiler = (Resolve-Path "compiler/compile.exe").Path
-          & $compiler -b "watchface\RE7.fprj" "watchface\output" "RE7.face" "1461256429"
+          Set-Location "watchface"
+          if (!(Test-Path "preview.png") -or !(Test-Path "images\preview.png") -or !(Test-Path "output\preview.png")) {
+            throw "A required preview copy is missing."
+          }
+          & $compiler -b "RE7.fprj" "output" "RE7.face" "1461256429"
           if ($LASTEXITCODE -ne 0) {
             throw "The FPRJ compiler returned exit code $LASTEXITCODE."
           }
 
-          $face = "watchface\output\RE7.face"
+          $face = "output\RE7.face"
           if (!(Test-Path $face)) {
             throw "The compiler did not create watchface\output\RE7.face."
           }
@@ -63,7 +67,7 @@ jobs:
             throw "Unexpected FACE header: $magic. Refusing to publish an unverified binary."
           }
 
-          Copy-Item $face "watchface\output\RE7.bin" -Force
+          Copy-Item $face "output\RE7.bin" -Force
           Write-Host "Compiled FACE verified. Size: $($bytes.Length) bytes. Header: $magic"
 
       - name: Upload build artifact
