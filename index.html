@@ -35,6 +35,7 @@ function render(){
   const e=document.createElement("div");e.className="obj"+(o.glass?" glass":"")+(s.selected===o.id?" selected":"")+(o.live?" live":"");e.dataset.id=o.id;
   Object.assign(e.style,{left:(o.x/320*100)+"%",top:(o.y/385*100)+"%",width:(o.w/320*100)+"%",height:(o.h/385*100)+"%",fontSize:o.size+"px",fontWeight:o.weight,color:o.color,opacity:o.opacity/100,borderRadius:o.radius+"px",backdropFilter:o.glass?"blur("+s.settings.glassBlur+"px)":"none",background:o.glass?"linear-gradient(135deg,rgba(255,255,255,"+(s.settings.glassOpacity/100*.38)+"),rgba(255,255,255,.035))":""});
   if(o.type==="activity"){const ring=document.createElement("div");ring.className="ring";e.append(ring)}
+  else if(o.type==="ecg"){e.classList.add("ecg-wrap");e.innerHTML='<svg viewBox="0 0 320 90" preserveAspectRatio="none" aria-hidden="true"><path class="ecg-grid" d="M0 20H320 M0 45H320 M0 70H320 M40 0V90 M80 0V90 M120 0V90 M160 0V90 M200 0V90 M240 0V90 M280 0V90"/><path class="ecg-band" d="M0 54H320V84H0Z"/><path class="ecg-line" d="M0 54 L48 54 L58 50 L64 56 L72 54 L82 54 L91 52 L98 54 L108 54 L118 10 L126 78 L135 43 L143 55 L154 54 L174 54 L185 53 L196 54 L212 54 L222 52 L230 54 L245 54 L255 49 L264 54 L320 54"/></svg>'}
   else if(o.type==="shape"){e.style.border="2px solid "+o.color;e.style.borderRadius=o.radius+"px"}
   else if(o.type==="image"&&o.src){const im=document.createElement("img");im.src=o.src;im.style.cssText="width:100%;height:100%;object-fit:contain";e.append(im)}
   else e.textContent=liveText(o);
@@ -104,6 +105,7 @@ $("#png").onclick=async()=>{
   if(o.glass){ctx.fillStyle="rgba(255,255,255,"+(s.settings.glassOpacity/100*.24)+")";ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x,y,w,h,o.radius*2);ctx.fill();ctx.stroke()}
   if(o.type==="activity"){ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=10;ctx.beginPath();ctx.arc(x+w/2,y+h/2,Math.min(w,h)/2-8,0,Math.PI*2);ctx.stroke();ctx.strokeStyle=o.color;ctx.beginPath();ctx.arc(x+w/2,y+h/2,Math.min(w,h)/2-8,-Math.PI/2,Math.PI*1.35);ctx.stroke()}
   else if(o.type==="shape"){ctx.strokeStyle=o.color;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x,y,w,h,o.radius*2);ctx.stroke()}
+  else if(o.type==="ecg"){ctx.strokeStyle=o.color;ctx.lineWidth=3.2;ctx.lineJoin="round";ctx.lineCap="round";ctx.shadowColor=o.color;ctx.shadowBlur=7;ctx.beginPath();const pts=[[0,.60],[.15,.60],[.20,.55],[.23,.62],[.28,.60],[.34,.60],[.38,.58],[.42,.60],[.46,.60],[.49,.12],[.53,.88],[.57,.48],[.61,.62],[.66,.60],[.76,.60],[.82,.57],[.88,.60],[1,.60]];pts.forEach((p,i)=>{const px=x+p[0]*w,py=y+p[1]*h;i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.stroke()}
   else if(o.type==="image"&&o.src){const im=await load(o.src);if(im)ctx.drawImage(im,x,y,w,h)}
   else{ctx.fillStyle=o.color;ctx.font=o.weight+" "+(o.size*2)+"px system-ui";ctx.textBaseline="middle";ctx.fillText(liveText(o),x,y+h/2,w)}
   ctx.restore();
@@ -188,6 +190,7 @@ async function exportFprjDraft(){
   }else if(o.type==="activity"){
    ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=5;ctx.beginPath();ctx.arc(x+w/2,y+h/2,Math.min(w,h)/2-4,0,Math.PI*2);ctx.stroke();ctx.strokeStyle=o.color;ctx.beginPath();ctx.arc(x+w/2,y+h/2,Math.min(w,h)/2-4,-Math.PI/2,Math.PI*1.35);ctx.stroke();
   }else if(o.type==="shape"){ctx.strokeStyle=o.color;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x,y,w,h,o.radius);ctx.stroke()}
+  else if(o.type==="ecg"){ctx.strokeStyle=o.color;ctx.lineWidth=2;ctx.lineJoin="round";ctx.lineCap="round";ctx.beginPath();const pts=[[0,.60],[.15,.60],[.20,.55],[.23,.62],[.28,.60],[.34,.60],[.38,.58],[.42,.60],[.46,.60],[.49,.12],[.53,.88],[.57,.48],[.61,.62],[.66,.60],[.76,.60],[.82,.57],[.88,.60],[1,.60]];pts.forEach((p,i)=>{const px=x+p[0]*w,py=y+p[1]*h;i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.stroke()}
   else if(o.type==="image"&&o.src){const im=await loadImage(o.src);if(im)ctx.drawImage(im,x,y,w,h)}
   else{ctx.fillStyle=o.color;ctx.font=(o.weight||600)+" "+(o.size||18)+"px system-ui";ctx.textBaseline="middle";ctx.textAlign="left";ctx.fillText(liveText(o),x,y+h/2,w)}
   ctx.restore();
