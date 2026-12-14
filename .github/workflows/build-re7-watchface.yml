@@ -70,13 +70,47 @@ jobs:
           Copy-Item $face "output\RE7.bin" -Force
           Write-Host "Compiled FACE verified. Size: $($bytes.Length) bytes. Header: $magic"
 
+      - name: Package Mi Fitness MWZ archive
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force "watchface\mwz\preview" | Out-Null
+          Copy-Item "watchface\output\RE7.face" "watchface\mwz\resource.bin" -Force
+          Copy-Item "watchface\output\preview.png" "watchface\mwz\preview\preview.png" -Force
+          @'
+          <?xml version="1.0" encoding="utf-8"?>
+          <watch>
+            <name>Resident Evil 7 Bio-Monitor</name>
+            <author>GHD88</author>
+          </watch>
+          '@ | Set-Content -Path "watchface\mwz\description.xml" -Encoding utf8
+          if (!(Test-Path "watchface\mwz\resource.bin") -or !(Test-Path "watchface\mwz\description.xml")) {
+            throw "MWZ required files are missing."
+          }
+          $bytes = [System.IO.File]::ReadAllBytes("watchface\mwz\resource.bin")
+          $magic = [Convert]::ToHexString($bytes[0..3])
+          if ($magic -ne "5AA53412") {
+            throw "MWZ resource.bin is not a valid compiled watchface."
+          }
+          Compress-Archive -Path "watchface\mwz\*" -DestinationPath "watchface\output\RE7.mwz" -Force
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path "watchface\output\RE7.mwz"))
+          try {
+            $names = $zip.Entries | ForEach-Object { $_.FullName }
+            if (!($names -contains "resource.bin") -or !($names -contains "description.xml") -or !($names -contains "preview/preview.png")) {
+              throw "MWZ archive structure is incomplete: $($names -join ', ')"
+            }
+            Write-Host "MWZ archive validated: $($names -join ', ')"
+          } finally {
+            $zip.Dispose()
+          }
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: resident-evil-7-bio-monitor
+          name: resident-evil-7-bio-monitor-mwz
           path: |
+            watchface/output/RE7.mwz
             watchface/output/RE7.face
-            watchface/output/RE7.bin
             watchface/output/preview.png
           if-no-files-found: error
           retention-days: 30
@@ -89,11 +123,11 @@ jobs:
           body: |
             Redmi Watch 5 Active experimental custom watchface.
 
-            Install RE7.face or RE7.bin using the Mi Fitness mod's
-            Device → Install watchface menu on Android.
+            Install RE7.mwz using the Mi Fitness mod's Local watchfaces uploader.
 
-            This build is compiled for DeviceType 3651. Animated ECG and
-            heart-rate colour switching still require physical-watch validation.
+            Archive contains description.xml, resource.bin and preview/preview.png.
+            DeviceType 3651. Animated ECG and live heart-rate colour switching
+            still require physical-watch validation. Capability verification
+            is not included in this minimal archive.
           files: |
-            watchface/output/RE7.face
-            watchface/output/RE7.bin
+            watchface/output/RE7.mwz
