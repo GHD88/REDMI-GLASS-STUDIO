@@ -238,7 +238,7 @@ async function exportFprjDraft(){
    });
    frameNames.push("("+f+"):"+name);
   }
-  xmlWidgets.push('    <Widget Shape="31" Name="anim_RGBA_'+ei+'_[0@100]" X="'+x+'" Y="'+y+'" Width="'+w+'" Height="'+h+'" Alpha="255" Visible_Src="0" Index_Src="0" DefaultIndex="0" BitmapList="'+frameNames.join("|")+'" />');
+  xmlWidgets.push('    <Widget Shape="31" Name="anim_[0@100]_RGBA" X="'+x+'" Y="'+y+'" Width="'+w+'" Height="'+h+'" Alpha="255" Visible_Src="0" Index_Src="0" DefaultIndex="0" BitmapList="'+frameNames.join("|")+'" />');
  }
  const png=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
  if(!png){alert("Не удалось создать PNG для FPRJ");return}
