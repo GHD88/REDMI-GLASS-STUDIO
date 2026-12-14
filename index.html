@@ -226,7 +226,7 @@ async function exportFprjDraft(){
   const green=await addPng("hr_ecg_"+ei+"_green.png",w,h,(g,ww,hh)=>drawBase(g,ww,hh,"#55e58b"));
   const yellow=await addPng("hr_ecg_"+ei+"_yellow.png",w,h,(g,ww,hh)=>drawBase(g,ww,hh,"#ffd34e"));
   const red=await addPng("hr_ecg_"+ei+"_red.png",w,h,(g,ww,hh)=>drawBase(g,ww,hh,"#ff4b55"));
-  xmlWidgets.push('    <Widget Shape="31" Name="widget_hr_ecg_RGBA_'+ei+'" X="'+x+'" Y="'+y+'" Width="'+w+'" Height="'+h+'" Alpha="255" Visible_Src="0" Index_Src="822" DefaultIndex="0" BitmapList="(0):'+green+'|(100):'+yellow+'|(130):'+red+'" />');
+  xmlWidgets.push('    <Widget Shape="31" Name="widget_hr_ecg_'+ei+'_RGBA" X="'+x+'" Y="'+y+'" Width="'+w+'" Height="'+h+'" Alpha="255" Visible_Src="0" Index_Src="822" DefaultIndex="0" BitmapList="(0):'+green+'|(100):'+yellow+'|(130):'+red+'" />');
   const frameNames=[],frameCount=20;
   for(let f=0;f<frameCount;f++){
    const name=await addPng("ecg_scan_"+ei+"_"+String(f).padStart(2,"0")+".png",w,h,(g,ww,hh)=>{
@@ -238,7 +238,7 @@ async function exportFprjDraft(){
    });
    frameNames.push("("+f+"):"+name);
   }
-  xmlWidgets.push('    <Widget Shape="31" Name="anim_RGBA_[0@100]_'+ei+'" X="'+x+'" Y="'+y+'" Width="'+w+'" Height="'+h+'" Alpha="255" Visible_Src="0" Index_Src="0" DefaultIndex="0" BitmapList="'+frameNames.join("|")+'" />');
+  xmlWidgets.push('    <Widget Shape="31" Name="anim_RGBA_'+ei+'_[0@100]" X="'+x+'" Y="'+y+'" Width="'+w+'" Height="'+h+'" Alpha="255" Visible_Src="0" Index_Src="0" DefaultIndex="0" BitmapList="'+frameNames.join("|")+'" />');
  }
  const png=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
  if(!png){alert("Не удалось создать PNG для FPRJ");return}
