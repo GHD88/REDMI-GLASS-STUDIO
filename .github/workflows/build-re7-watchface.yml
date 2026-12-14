@@ -106,9 +106,9 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: resident-evil-7-bio-monitor-mwz
+          name: resident-evil-7-bio-monitor-bin
           path: |
-            watchface/output/RE7.mwz
+            watchface/output/RE7.bin
             watchface/output/RE7.face
             watchface/output/preview.png
           if-no-files-found: error
@@ -122,11 +122,11 @@ jobs:
           body: |
             Redmi Watch 5 Active experimental custom watchface.
 
-            Install RE7.mwz using the Mi Fitness mod's Local watchfaces uploader.
-
-            Archive contains description.xml, resource.bin and preview/preview.png.
-            DeviceType 3651. Animated ECG and live heart-rate colour switching
-            still require physical-watch validation. Capability verification
-            is not included in this minimal archive.
+            Install RE7.bin with Notify for Xiaomi using Device → Watch faces →
+            Custom watch face (.bin). This route is documented for Redmi Watch 5 Active.
+            Do not use the Mi Fitness mod's Local watchfaces uploader: it expects a
+            full editor-exported MWZ v2 package, not this EasyFace v1 binary.
+            DeviceType 3651. Physical-watch validation of animation and live data
+            is still pending.
           files: |
-            watchface/output/RE7.mwz
+            watchface/output/RE7.bin
